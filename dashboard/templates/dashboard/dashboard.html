@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bg-primary text-white rounded p-4">
+                <h2 class="mb-1">
+                    <i class="bi bi-speedometer2"></i> 
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                </h2>
+                {% if user.student_profile %}
+                    <p class="mb-0">Student ID: {{ user.student_profile.student_id }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-book display-4 text-primary mb-2"></i>
+                    <h5 class="card-title">Enrolled Courses</h5>
+                    <h3 class="text-primary">{{ enrollments.count }}</h3>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-check display-4 text-success mb-2"></i>
+                    <h5 class="card-title">Attendance</h5>
+                    <h3 class="text-success">{{ attendance_percentage }}%</h3>
+                    <small class="text-muted">{{ present_classes }}/{{ total_classes }} classes</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-trophy display-4 text-warning mb-2"></i>
+                    <h5 class="card-title">GPA</h5>
+                    <h3 class="text-warning">{{ gpa }}</h3>
+                    <small class="text-muted">out of 4.0</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-text display-4 text-info mb-2"></i>
+                    <h5 class="card-title">Recent Grades</h5>
+                    <h3 class="text-info">{{ recent_grades.count }}</h3>
+                    <small class="text-muted">latest assessments</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Current Courses -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-book"></i> Current Courses
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if enrollments %}
+                        <div class="list-group list-group-flush">
+                            {% for enrollment in enrollments %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ enrollment.course.name }}</h6>
+                                        <small class="text-muted">{{ enrollment.course.code }} - {{ enrollment.course.credits }} credits</small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">{{ enrollment.course.semester }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">No courses enrolled yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Grades -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy"></i> Recent Grades
+                    </h5>
+                    <a href="{% url 'dashboard:grades' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_grades %}
+                        <div class="list-group list-group-flush">
+                            {% for grade in recent_grades %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ grade.assessment_name }}</h6>
+                                        <small class="text-muted">{{ grade.enrollment.course.code }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-{% if grade.grade in 'A+,A,A-' %}success{% elif grade.grade in 'B+,B,B-' %}primary{% elif grade.grade in 'C+,C,C-' %}warning{% else %}danger{% endif %} mb-1">
+                                            {{ grade.grade }}
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">{{ grade.score }}%</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">No grades available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Events (if any) -->
+    {% if upcoming_events %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-event"></i> Upcoming Events
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for event in upcoming_events %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="border rounded p-3">
+                                        <h6 class="text-primary">{{ event.name }}</h6>
+                                        <p class="mb-1"><small class="text-muted">Course: {{ event.course }}</small></p>
+                                        <p class="mb-0"><small class="text-muted">Date: {{ event.date|date:"M d, Y" }}</small></p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
