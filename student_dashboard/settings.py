@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-#uq7qxxcb9^w%-du=j$2xux=+44ln=r7^p84#zutjyhomtz&*$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["student-dashboard-fgyx.onrender.com", "127.0.0.1", "localhost"]
 
 
 # Application definition
